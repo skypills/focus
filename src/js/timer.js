@@ -11,7 +11,7 @@ export const MODES = {
   long: { label: "Длинный перерыв" },
 };
 
-export const DEFAULT_SETTINGS = { work: 25, short: 5, long: 15 };
+export const DEFAULT_SETTINGS = { work: 25, short: 5, long: 15, sound: true };
 
 const LIMITS = {
   work: [1, 120],
@@ -34,7 +34,7 @@ export function nextMode(finishedMode, completedWork) {
   return isLong ? "long" : "short";
 }
 
-/** Приводит пользовательский ввод к безопасным длительностям. */
+/** Приводит пользовательский ввод к безопасным настройкам. */
 export function sanitizeSettings(input, fallback = DEFAULT_SETTINGS) {
   const result = { ...fallback };
 
@@ -45,6 +45,8 @@ export function sanitizeSettings(input, fallback = DEFAULT_SETTINGS) {
       result[key] = Math.min(max, Math.max(min, value));
     }
   }
+
+  if (typeof input?.sound === "boolean") result.sound = input.sound;
 
   return result;
 }

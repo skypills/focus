@@ -177,6 +177,12 @@ body {
   border-radius: 8px;
 }
 
+.field input[type="checkbox"] {
+  width: auto;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .status {
   min-height: 1.25rem;
   margin: 0;
