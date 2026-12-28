@@ -1,9 +1,9 @@
-const STORAGE_KEY = "focus.settings.v1";
+const SETTINGS_KEY = "focus.settings.v1";
+const STATS_KEY = "focus.stats.v1";
 
-/** Возвращает сохранённые настройки или fallback, если данных нет/они битые. */
-export function loadSettings(fallback) {
+function read(key, fallback) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (!raw) return fallback;
 
     const parsed = JSON.parse(raw);
@@ -14,10 +14,28 @@ export function loadSettings(fallback) {
 }
 
 /** Молча игнорирует недоступное хранилище (приватный режим, квоты). */
-export function saveSettings(settings) {
+function write(key, value) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Настройки просто не сохранятся — приложение продолжает работать.
+    // Данные просто не сохранятся — приложение продолжает работать.
   }
+}
+
+/** Возвращает сохранённые настройки или fallback, если данных нет/они битые. */
+export function loadSettings(fallback) {
+  return read(SETTINGS_KEY, fallback);
+}
+
+export function saveSettings(settings) {
+  write(SETTINGS_KEY, settings);
+}
+
+/** История сессий; массив может быть битым — чистит вызывающий через sanitizeSessions. */
+export function loadStats() {
+  return read(STATS_KEY, []);
+}
+
+export function saveStats(sessions) {
+  write(STATS_KEY, sessions);
 }

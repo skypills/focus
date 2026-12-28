@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, MODES, createTimer, formatTime, sanitizeSettings } from "./timer.js";
-import { loadSettings, saveSettings } from "./storage.js";
+import { loadSettings, loadStats, saveSettings, saveStats } from "./storage.js";
 import { playChime, unlockAudio } from "./sound.js";
+import { formatToday, recordSession, sanitizeSessions, summarizeToday } from "./stats.js";
 
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
@@ -10,6 +11,7 @@ const els = {
   toggle: document.getElementById("toggle"),
   reset: document.getElementById("reset"),
   completed: document.getElementById("completed"),
+  stats: document.getElementById("stats"),
   ring: document.getElementById("ring-progress"),
   form: document.getElementById("settings-form"),
   status: document.getElementById("settings-status"),
@@ -20,6 +22,7 @@ const els = {
 };
 
 let settings = sanitizeSettings(loadSettings(DEFAULT_SETTINGS));
+let sessions = sanitizeSessions(loadStats());
 
 async function ensureNotificationPermission() {
   if (!("Notification" in window)) return;
@@ -30,13 +33,18 @@ async function ensureNotificationPermission() {
 const timer = createTimer({
   settings,
   onTick: render,
-  onComplete: ({ finished }) => {
+  onComplete: ({ finished, minutes }) => {
     const message =
       finished === "work"
         ? "Фокус завершён — пора отдохнуть."
         : "Перерыв закончен — возвращаемся к работе.";
 
     els.status.textContent = message;
+
+    if (finished === "work") {
+      sessions = recordSession(sessions, { endedAt: Date.now(), minutes });
+      saveStats(sessions);
+    }
 
     if (settings.sound) playChime();
 
@@ -57,6 +65,12 @@ function render(state) {
 
   document.title = `${formatTime(state.remaining)} — ${MODES[state.mode].label}`;
   document.body.dataset.mode = state.mode;
+
+  renderStats();
+}
+
+function renderStats() {
+  els.stats.textContent = formatToday(summarizeToday(sessions));
 }
 
 function syncInputs() {
@@ -107,3 +121,6 @@ document.addEventListener("keydown", (event) => {
 
 syncInputs();
 timer.reset();
+
+// Страница может висеть через полночь: обновляем «сегодня» без тика таймера.
+setInterval(renderStats, 60_000);

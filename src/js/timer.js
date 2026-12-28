@@ -93,7 +93,7 @@ export function createTimer({ settings, onTick = () => {}, onComplete = () => {}
     mode = nextMode(finished, completedWork);
     remaining = durations[mode] * 60;
     stop();
-    onComplete({ finished, next: mode, completedWork });
+    onComplete({ finished, next: mode, completedWork, minutes: durations[finished] });
     emit();
   }
 

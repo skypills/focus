@@ -70,6 +70,7 @@ test("timer counts down and switches to a break when work ends", (t) => {
   assert.equal(completions[0].finished, "work");
   assert.equal(completions[0].next, "short");
   assert.equal(completions[0].completedWork, 1);
+  assert.equal(completions[0].minutes, 1);
   assert.equal(timer.snapshot().running, false);
 });
 
