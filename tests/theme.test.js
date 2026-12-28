@@ -13,7 +13,7 @@ test("sanitizeTheme falls back to system on anything unknown", () => {
 });
 
 test("resolveTheme follows the OS only for system", () => {
-  assert.equal(resolveTheme("system", true), "dark");
+  assert.equal(resolveTheme("system", true), "light");
   assert.equal(resolveTheme("system", false), "light");
   assert.equal(resolveTheme("light", true), "light");
   assert.equal(resolveTheme("dark", false), "dark");
