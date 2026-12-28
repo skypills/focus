@@ -61,9 +61,9 @@ function syncInputs() {
   els.long.value = settings.long;
 }
 
-els.toggle.addEventListener("click", async () => {
-  await ensureNotificationPermission();
+els.toggle.addEventListener("click", () => {
   timer.toggle();
+  ensureNotificationPermission();
 });
 els.reset.addEventListener("click", () => timer.reset());
 
@@ -86,8 +86,8 @@ document.addEventListener("keydown", (event) => {
 
   if (event.code === "Space") {
     event.preventDefault();
-    ensureNotificationPermission();
     timer.toggle();
+    ensureNotificationPermission();
   } else if (event.key.toLowerCase() === "r") {
     timer.reset();
   }
