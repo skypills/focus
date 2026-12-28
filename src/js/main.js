@@ -19,14 +19,26 @@ const els = {
 
 let settings = sanitizeSettings(loadSettings(DEFAULT_SETTINGS));
 
+async function ensureNotificationPermission() {
+  if (!("Notification" in window)) return;
+  if (Notification.permission !== "default") return;
+  await Notification.requestPermission();
+}
+
 const timer = createTimer({
   settings,
   onTick: render,
   onComplete: ({ finished }) => {
-    els.status.textContent =
+    const message =
       finished === "work"
         ? "Фокус завершён — пора отдохнуть."
         : "Перерыв закончен — возвращаемся к работе.";
+
+    els.status.textContent = message;
+
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Focus", { body: message });
+    }
   },
 });
 
@@ -49,7 +61,10 @@ function syncInputs() {
   els.long.value = settings.long;
 }
 
-els.toggle.addEventListener("click", () => timer.toggle());
+els.toggle.addEventListener("click", async () => {
+  await ensureNotificationPermission();
+  timer.toggle();
+});
 els.reset.addEventListener("click", () => timer.reset());
 
 els.form.addEventListener("submit", (event) => {
@@ -71,6 +86,7 @@ document.addEventListener("keydown", (event) => {
 
   if (event.code === "Space") {
     event.preventDefault();
+    ensureNotificationPermission();
     timer.toggle();
   } else if (event.key.toLowerCase() === "r") {
     timer.reset();
