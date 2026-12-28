@@ -34,13 +34,18 @@ test("sanitizeSettings clamps values and falls back on garbage", () => {
     work: 1,
     short: 60,
     long: DEFAULT_SETTINGS.long,
+    sound: DEFAULT_SETTINGS.sound,
   });
 
   assert.deepEqual(sanitizeSettings({ work: "30", short: "10", long: "20" }), {
     work: 30,
     short: 10,
     long: 20,
+    sound: DEFAULT_SETTINGS.sound,
   });
+
+  assert.equal(sanitizeSettings({ sound: "yes" }).sound, true);
+  assert.equal(sanitizeSettings({ sound: false }).sound, false);
 });
 
 test("timer counts down and switches to a break when work ends", (t) => {

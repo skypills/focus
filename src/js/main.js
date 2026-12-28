@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS, MODES, createTimer, formatTime, sanitizeSettings } from "./timer.js";
 import { loadSettings, saveSettings } from "./storage.js";
+import { playChime, unlockAudio } from "./sound.js";
 
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
@@ -15,6 +16,7 @@ const els = {
   work: document.getElementById("work-minutes"),
   short: document.getElementById("short-minutes"),
   long: document.getElementById("long-minutes"),
+  sound: document.getElementById("sound"),
 };
 
 let settings = sanitizeSettings(loadSettings(DEFAULT_SETTINGS));
@@ -35,6 +37,8 @@ const timer = createTimer({
         : "Перерыв закончен — возвращаемся к работе.";
 
     els.status.textContent = message;
+
+    if (settings.sound) playChime();
 
     if ("Notification" in window && Notification.permission === "granted") {
       new Notification("Focus", { body: message });
@@ -59,10 +63,12 @@ function syncInputs() {
   els.work.value = settings.work;
   els.short.value = settings.short;
   els.long.value = settings.long;
+  els.sound.checked = settings.sound;
 }
 
 els.toggle.addEventListener("click", () => {
   timer.toggle();
+  unlockAudio();
   ensureNotificationPermission();
 });
 els.reset.addEventListener("click", () => timer.reset());
@@ -71,7 +77,12 @@ els.form.addEventListener("submit", (event) => {
   event.preventDefault();
 
   settings = sanitizeSettings(
-    { work: els.work.value, short: els.short.value, long: els.long.value },
+    {
+      work: els.work.value,
+      short: els.short.value,
+      long: els.long.value,
+      sound: els.sound.checked,
+    },
     settings,
   );
 
@@ -87,6 +98,7 @@ document.addEventListener("keydown", (event) => {
   if (event.code === "Space") {
     event.preventDefault();
     timer.toggle();
+    unlockAudio();
     ensureNotificationPermission();
   } else if (event.key.toLowerCase() === "r") {
     timer.reset();
