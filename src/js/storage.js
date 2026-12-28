@@ -2,6 +2,7 @@ const SETTINGS_KEY = "focus.settings.v1";
 const STATS_KEY = "focus.stats.v1";
 const THEME_KEY = "focus.theme.v1";
 
+// Возвращает значение как есть: тип проверяет вызывающий (sanitize*).
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
