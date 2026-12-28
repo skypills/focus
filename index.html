@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Focus — таймер Pomodoro с настройками длительности сессий.">
+  <title>Focus — Pomodoro timer</title>
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body data-mode="work">
+  <main class="app">
+    <header class="app__header">
+      <h1 class="app__title">Focus</h1>
+      <p class="app__subtitle" id="mode-label">Focus</p>
+    </header>
+
+    <section class="timer" aria-labelledby="mode-label">
+      <div class="timer__ring">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring__track" cx="60" cy="60" r="54"></circle>
+          <circle class="ring__progress" id="ring-progress" cx="60" cy="60" r="54"></circle>
+        </svg>
+        <p class="timer__value" id="time" role="timer">25:00</p>
+      </div>
+
+      <div class="timer__controls">
+        <button id="toggle" class="btn btn--primary" type="button">Start</button>
+        <button id="reset" class="btn" type="button">Reset</button>
+      </div>
+
+      <p class="timer__meta">
+        Сессий завершено: <strong id="completed">0</strong>
+      </p>
+    </section>
+
+    <details class="settings">
+      <summary class="settings__summary">Настройки</summary>
+
+      <form id="settings-form" class="settings__form">
+        <label class="field">
+          <span>Фокус, мин</span>
+          <input id="work-minutes" name="work" type="number" min="1" max="120" step="1" value="25">
+        </label>
+
+        <label class="field">
+          <span>Короткий перерыв, мин</span>
+          <input id="short-minutes" name="short" type="number" min="1" max="60" step="1" value="5">
+        </label>
+
+        <label class="field">
+          <span>Длинный перерыв, мин</span>
+          <input id="long-minutes" name="long" type="number" min="1" max="60" step="1" value="15">
+        </label>
+
+        <button class="btn" type="submit">Сохранить</button>
+        <p class="settings__hint" id="settings-status" role="status"></p>
+      </form>
+    </details>
+
+    <footer class="app__footer">
+      <p><kbd>Space</kbd> — старт/пауза, <kbd>R</kbd> — сброс</p>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/js/main.js"></script>
+</body>
+</html>
