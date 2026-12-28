@@ -61,6 +61,8 @@ export function createTimer({ settings, onTick = () => {}, onComplete = () => {}
   let remaining = durations[mode] * 60;
   let running = false;
   let completedWork = 0;
+  // Длительность текущей сессии фиксируется при (пере)инициализации отсчёта, не при паузе.
+  let sessionMinutes = durations[mode];
   let intervalId = null;
 
   function snapshot() {
@@ -88,12 +90,14 @@ export function createTimer({ settings, onTick = () => {}, onComplete = () => {}
     }
 
     const finished = mode;
+    const finishedMinutes = sessionMinutes;
     if (finished === "work") completedWork += 1;
 
     mode = nextMode(finished, completedWork);
     remaining = durations[mode] * 60;
+    sessionMinutes = durations[mode];
     stop();
-    onComplete({ finished, next: mode, completedWork, minutes: durations[finished] });
+    onComplete({ finished, next: mode, completedWork, minutes: finishedMinutes });
     emit();
   }
 
@@ -119,12 +123,16 @@ export function createTimer({ settings, onTick = () => {}, onComplete = () => {}
     stop();
     mode = "work";
     remaining = durations.work * 60;
+    sessionMinutes = durations.work;
     emit();
   }
 
   function updateSettings(next) {
     durations = sanitizeSettings(next, durations);
-    if (!running) remaining = durations[mode] * 60;
+    if (!running) {
+      remaining = durations[mode] * 60;
+      sessionMinutes = durations[mode];
+    }
     emit();
   }
 

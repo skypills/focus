@@ -10,7 +10,6 @@ const els = {
   modeLabel: document.getElementById("mode-label"),
   toggle: document.getElementById("toggle"),
   reset: document.getElementById("reset"),
-  completed: document.getElementById("completed"),
   stats: document.getElementById("stats"),
   ring: document.getElementById("ring-progress"),
   form: document.getElementById("settings-form"),
@@ -44,6 +43,7 @@ const timer = createTimer({
     if (finished === "work") {
       sessions = recordSession(sessions, { endedAt: Date.now(), minutes });
       saveStats(sessions);
+      renderStats();
     }
 
     if (settings.sound) playChime();
@@ -58,15 +58,12 @@ function render(state) {
   els.time.textContent = formatTime(state.remaining);
   els.modeLabel.textContent = MODES[state.mode].label;
   els.toggle.textContent = state.running ? "Pause" : "Start";
-  els.completed.textContent = String(state.completedWork);
 
   const ratio = state.total > 0 ? state.remaining / state.total : 0;
   els.ring.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - ratio));
 
   document.title = `${formatTime(state.remaining)} — ${MODES[state.mode].label}`;
   document.body.dataset.mode = state.mode;
-
-  renderStats();
 }
 
 function renderStats() {
@@ -120,6 +117,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 syncInputs();
+renderStats();
 timer.reset();
 
 // Страница может висеть через полночь: обновляем «сегодня» без тика таймера.

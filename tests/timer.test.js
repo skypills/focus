@@ -74,6 +74,26 @@ test("timer counts down and switches to a break when work ends", (t) => {
   assert.equal(timer.snapshot().running, false);
 });
 
+test("settings change mid-session does not change recorded minutes", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+
+  const completions = [];
+  const timer = createTimer({
+    settings: { work: 1, short: 1, long: 1 },
+    onComplete: (event) => completions.push(event),
+  });
+
+  timer.start();
+  t.mock.timers.tick(10_000);
+  timer.updateSettings({ work: 5, short: 5, long: 5 });
+  timer.pause();
+  timer.start();
+  t.mock.timers.tick(50_000);
+
+  assert.equal(completions.length, 1);
+  assert.equal(completions[0].minutes, 1);
+});
+
 test("reset returns to a fresh work session", (t) => {
   t.mock.timers.enable({ apis: ["setInterval"] });
 

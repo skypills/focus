@@ -3,9 +3,7 @@
  * День определяется по локальной дате окончания сессии.
  */
 
-export const HISTORY_DAYS = 7;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const HISTORY_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 function sameLocalDay(a, b) {
   return (
@@ -30,9 +28,9 @@ export function summarizeToday(sessions, now = new Date()) {
   return { count, minutes };
 }
 
-/** Добавляет сессию и выбрасывает записи старше HISTORY_DAYS. */
+/** Добавляет сессию и выбрасывает записи старше HISTORY_WINDOW_MS. */
 export function recordSession(sessions, session, now = new Date()) {
-  const cutoff = now.getTime() - HISTORY_DAYS * DAY_MS;
+  const cutoff = now.getTime() - HISTORY_WINDOW_MS;
   return [...sessions, session].filter((entry) => entry.endedAt >= cutoff);
 }
 

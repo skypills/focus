@@ -42,7 +42,7 @@ test("sanitizeSessions drops anything that is not a session", () => {
   );
 });
 
-test("recordSession appends and drops history older than HISTORY_DAYS", () => {
+test("recordSession appends and drops history outside the 7-day window", () => {
   const now = new Date(2026, 0, 10, 12, 0);
   const fresh = { endedAt: new Date(2026, 0, 9, 12, 0).getTime(), minutes: 25 };
   const stale = { endedAt: new Date(2026, 0, 1, 12, 0).getTime(), minutes: 25 };
