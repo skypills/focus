@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, MODES, createTimer, formatTime, sanitizeSettings } from "./timer.js";
+import { loadSettings, saveSettings } from "./storage.js";
 
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
@@ -16,7 +17,7 @@ const els = {
   long: document.getElementById("long-minutes"),
 };
 
-let settings = sanitizeSettings(DEFAULT_SETTINGS);
+let settings = sanitizeSettings(loadSettings(DEFAULT_SETTINGS));
 
 const timer = createTimer({
   settings,
@@ -60,6 +61,7 @@ els.form.addEventListener("submit", (event) => {
   );
 
   syncInputs();
+  saveSettings(settings);
   timer.updateSettings(settings);
   els.status.textContent = "Настройки сохранены.";
 });
