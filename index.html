@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Focus — таймер Pomodoro с настройками длительности сессий.">
   <title>Focus — Pomodoro timer</title>
+  <script>
+    // Дублирует resolveTheme из theme.js: модуль выполняется уже после первой отрисовки.
+    let explicitTheme = null;
+    try {
+      const choice = JSON.parse(localStorage.getItem("focus.theme.v1") ?? "null");
+      if (choice === "light" || choice === "dark") explicitTheme = choice;
+    } catch {
+      // localStorage недоступен — просто следуем теме ОС.
+    }
+    document.documentElement.dataset.theme =
+      explicitTheme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
   <link rel="stylesheet" href="./src/styles/main.css">
 </head>
 <body data-mode="work">
@@ -12,6 +24,12 @@
     <header class="app__header">
       <h1 class="app__title">Focus</h1>
       <p class="app__subtitle" id="mode-label">Focus</p>
+
+      <div class="theme-switch" role="group" aria-label="Тема">
+        <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
     </header>
 
     <section class="timer" aria-labelledby="mode-label">

@@ -1,7 +1,8 @@
 import { DEFAULT_SETTINGS, MODES, createTimer, formatTime, sanitizeSettings } from "./timer.js";
-import { loadSettings, loadStats, saveSettings, saveStats } from "./storage.js";
+import { loadSettings, loadStats, loadTheme, saveSettings, saveStats, saveTheme } from "./storage.js";
 import { playChime, unlockAudio } from "./sound.js";
 import { formatToday, recordSession, sanitizeSessions, summarizeToday } from "./stats.js";
+import { resolveTheme, sanitizeTheme } from "./theme.js";
 
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
@@ -22,6 +23,29 @@ const els = {
 
 let settings = sanitizeSettings(loadSettings(DEFAULT_SETTINGS));
 let sessions = sanitizeSessions(loadStats());
+
+const themeButtons = [...document.querySelectorAll("[data-theme-choice]")];
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+let themeChoice = sanitizeTheme(loadTheme());
+
+function applyTheme() {
+  document.documentElement.dataset.theme = resolveTheme(themeChoice, systemDark.matches);
+
+  for (const button of themeButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === themeChoice));
+  }
+}
+
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    themeChoice = sanitizeTheme(button.dataset.themeChoice);
+    saveTheme(themeChoice);
+    applyTheme();
+  });
+}
+
+systemDark.addEventListener("change", applyTheme);
+applyTheme();
 
 async function ensureNotificationPermission() {
   if (!("Notification" in window)) return;

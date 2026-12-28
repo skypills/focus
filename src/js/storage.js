@@ -1,13 +1,15 @@
 const SETTINGS_KEY = "focus.settings.v1";
 const STATS_KEY = "focus.stats.v1";
+const THEME_KEY = "focus.theme.v1";
 
+// Возвращает значение как есть: тип проверяет вызывающий (sanitize*).
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
 
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : fallback;
+    return parsed === null ? fallback : parsed;
   } catch {
     return fallback;
   }
@@ -38,4 +40,12 @@ export function loadStats() {
 
 export function saveStats(sessions) {
   write(STATS_KEY, sessions);
+}
+
+export function loadTheme() {
+  return read(THEME_KEY, "system");
+}
+
+export function saveTheme(theme) {
+  write(THEME_KEY, theme);
 }
