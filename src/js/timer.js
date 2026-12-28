@@ -48,3 +48,83 @@ export function sanitizeSettings(input, fallback = DEFAULT_SETTINGS) {
 
   return result;
 }
+
+/**
+ * Машина состояний обратного отсчёта.
+ * Время течёт только через start(); всё остальное — явные команды.
+ */
+export function createTimer({ settings, onTick = () => {}, onComplete = () => {} }) {
+  let durations = sanitizeSettings(settings);
+  let mode = "work";
+  let remaining = durations[mode] * 60;
+  let running = false;
+  let completedWork = 0;
+  let intervalId = null;
+
+  function snapshot() {
+    return { mode, remaining, running, completedWork, total: durations[mode] * 60 };
+  }
+
+  function emit() {
+    onTick(snapshot());
+  }
+
+  function stop() {
+    running = false;
+    if (intervalId !== null) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+  }
+
+  function step() {
+    remaining -= 1;
+
+    if (remaining > 0) {
+      emit();
+      return;
+    }
+
+    const finished = mode;
+    if (finished === "work") completedWork += 1;
+
+    mode = nextMode(finished, completedWork);
+    remaining = durations[mode] * 60;
+    stop();
+    onComplete({ finished, next: mode, completedWork });
+    emit();
+  }
+
+  function start() {
+    if (running) return;
+    running = true;
+    intervalId = setInterval(step, 1000);
+    emit();
+  }
+
+  function pause() {
+    if (!running) return;
+    stop();
+    emit();
+  }
+
+  function toggle() {
+    if (running) pause();
+    else start();
+  }
+
+  function reset() {
+    stop();
+    mode = "work";
+    remaining = durations.work * 60;
+    emit();
+  }
+
+  function updateSettings(next) {
+    durations = sanitizeSettings(next, durations);
+    if (!running) remaining = durations[mode] * 60;
+    emit();
+  }
+
+  return { start, pause, toggle, reset, updateSettings, snapshot };
+}
